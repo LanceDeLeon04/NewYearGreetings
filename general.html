@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our 2026 Wrapped</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09080f;
+    --lav: #b7a8ff;      /* periwinkle text, like the 2026 Wrapped title */
+    --peach: #ffb4a2;    /* list text */
+    --lime: #c6f26b;
+    --ice: #9ee7ff;
+    --pink: #ff9bd2;
+    --blue: #5b6bff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: #000; }
+  body { font-family: 'Archivo', 'Arial', sans-serif; font-stretch: 112%; font-weight: 600; color: var(--lav); display: flex; align-items: center; justify-content: center; }
+  .display, h1, h2, h3, .big { font-family: 'Archivo', 'Arial Black', sans-serif; font-stretch: 125%; font-weight: 800; letter-spacing: -.01em; line-height: 1.05; }
+
+  #stage { position: relative; width: min(100vw, 460px); height: 100dvh; max-height: 900px; overflow: hidden; background: var(--bg); user-select: none; }
+  @media (min-width: 520px) { #stage { height: min(100dvh, 860px); border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.7); } }
+
+  /* film grain over everything, like the reference */
+  #grain { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: .38; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  .slide { position: absolute; inset: 0; padding: 72px 26px 58px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .35s; overflow: hidden; background: var(--bg); }
+  .slide.active { opacity: 1; visibility: visible; }
+  .slide > *:not(.glow):not(.ripples) { position: relative; z-index: 3; }
+
+  /* glowing iridescent blobs */
+  .glow { position: absolute; z-index: 1; border-radius: 50%; pointer-events: none; filter: blur(38px); opacity: .9;
+    background: radial-gradient(circle at 40% 40%, var(--c1), var(--c2) 52%, transparent 72%);
+    animation: drift 9s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate(-22px, 30px) scale(1.12) rotate(12deg); } }
+  /* concentric ripple arcs (intro) */
+  .ripples { position: absolute; z-index: 1; left: -20%; width: 140%; height: 300px; pointer-events: none; filter: blur(9px);
+    background: repeating-radial-gradient(ellipse at 50% var(--o, 100%), #7d6bff 0 12px, #c6f26b 12px 18px, #9ee7ff 18px 24px, transparent 24px 52px);
+    -webkit-mask-image: radial-gradient(ellipse at 50% var(--o, 100%), #000 10%, transparent 68%); mask-image: radial-gradient(ellipse at 50% var(--o, 100%), #000 10%, transparent 68%);
+    animation: breathe 5s ease-in-out infinite alternate; }
+  @keyframes breathe { to { transform: scaleY(1.15); opacity: .8; } }
+
+  /* progress */
+  #bars { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 4px; z-index: 20; }
+  #bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; position: relative; }
+  #bars i b { position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left; }
+  #bars i.done b { transform: scaleX(1); }
+  #bars i.cur b { animation: fill var(--dur, 7s) linear forwards; }
+  #bars.paused i.cur b { animation-play-state: paused; }
+  @keyframes fill { to { transform: scaleX(1); } }
+
+  .tap { position: absolute; top: 0; bottom: 0; z-index: 10; }
+  #tapL { left: 0; width: 30%; } #tapR { right: 0; width: 70%; }
+
+  /* text */
+  .kicker { font-size: 14px; font-weight: 700; margin-bottom: 14px; color: var(--peach); letter-spacing: .02em; }
+  h1 { font-size: clamp(32px, 9.6vw, 46px); color: var(--lav); }
+  h2 { font-size: clamp(26px, 7.6vw, 36px); margin-bottom: 20px; color: var(--lav); }
+  .big { font-size: clamp(64px, 20vw, 98px); line-height: .9; color: var(--lime); }
+  .lead { font-size: 18px; font-weight: 600; line-height: 1.35; margin-top: 16px; color: var(--lav); opacity: .95; }
+  .small { font-size: 14px; font-weight: 500; opacity: .75; margin-top: 12px; line-height: 1.4; }
+  .center { text-align: center; }
+
+  .in { opacity: 0; transform: translateY(26px); filter: blur(6px); }
+  .active .in { animation: rise .7s cubic-bezier(.2,.9,.3,1) forwards; animation-delay: calc(var(--i, 0) * .13s + .08s); }
+  @keyframes rise { to { opacity: 1; transform: none; filter: none; } }
+
+  /* pills & buttons */
+  .pill { display: inline-block; font-weight: 800; font-stretch: 125%; font-size: 14px; padding: 9px 16px; border-radius: 999px; background: rgba(183,168,255,.16); border: 1px solid rgba(183,168,255,.4); color: var(--lav); backdrop-filter: blur(6px); }
+  .btn { font: inherit; font-stretch: 125%; font-weight: 800; font-size: 17px; background: #fff; color: #0a0a12; border: 0; border-radius: 999px; padding: 16px 38px; cursor: pointer; position: relative; z-index: 30 !important; align-self: center; margin-top: 26px; }
+  .btn:active { transform: scale(.96); }
+
+  /* timeline */
+  .stmt { margin-bottom: 28px; }
+  .stmt .mo { font-size: 14px; font-weight: 700; color: var(--peach); margin-bottom: 6px; }
+  .stmt .display { font-size: clamp(24px, 7vw, 32px); color: var(--lav); }
+
+  /* photos: the frame always shrinks to the photo's own size, so nothing is cropped */
+  .shot { width: fit-content; max-width: 100%; margin: 0 auto; border-radius: 22px; border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.07); overflow: hidden; box-shadow: 0 0 60px rgba(255,155,210,.35); line-height: 0; }
+  .shot img { display: block; width: auto; height: auto; max-width: min(76vw, 320px); max-height: 52dvh; }
+  .shot .ph { line-height: 1.3; width: min(58vw, 235px); aspect-ratio: 9 / 16; display: grid; place-items: center; text-align: center; padding: 20px; font-weight: 700; font-size: 14px; color: var(--peach); }
+
+  /* time breakdown */
+  .bk { display: grid; gap: 12px; margin-top: 18px; }
+  .bk .row { display: flex; align-items: center; gap: 14px; }
+  .bk .thumb { flex: none; width: 84px; height: 84px; display: grid; place-items: center; }
+  .bk .thumb .pf { width: fit-content; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,.4); line-height: 0; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+  .bk .thumb img { display: block; width: auto; height: auto; max-width: 84px; max-height: 84px; }
+  .bk .thumb .emo { width: 64px; height: 64px; border-radius: 12px; display: grid; place-items: center; font-size: 32px; background: rgba(183,168,255,.15); border: 1px solid rgba(183,168,255,.4); }
+  .bk .hrs { font-stretch: 125%; font-weight: 800; font-size: 26px; color: var(--lime); line-height: 1; }
+  .bk .hrs small { font-size: 13px; font-weight: 700; color: var(--lime); margin-left: 3px; }
+  .bk .lbl { font-weight: 700; font-size: 14px; color: var(--lav); margin-top: 4px; }
+
+  /* top list (mirrors "My Top Songs") */
+  .toplist-title { text-align: center; font-size: clamp(22px, 6.6vw, 28px); color: var(--peach); margin-bottom: 26px; }
+  .list { list-style: none; display: grid; gap: 14px; }
+  .list li { display: flex; align-items: center; gap: 16px; }
+  .list .n { font-size: 20px; width: 20px; color: var(--peach); font-weight: 700; }
+  .list .tile { flex: none; width: 64px; height: 64px; border-radius: 4px; display: grid; place-items: center; font-size: 30px; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .list b { display: block; font-stretch: 125%; font-weight: 800; font-size: 16px; line-height: 1.15; color: var(--peach); }
+  .list small { display: block; font-size: 13px; margin-top: 3px; color: var(--peach); opacity: .8; font-weight: 500; }
+  .list li:nth-child(1) .tile { background: linear-gradient(135deg, #5b6bff, #c6f26b); }
+  .list li:nth-child(2) .tile { background: linear-gradient(135deg, #ff9bd2, #ffb4a2); }
+  .list li:nth-child(3) .tile { background: linear-gradient(135deg, #9ee7ff, #7d6bff); }
+  .list li:nth-child(4) .tile { background: linear-gradient(135deg, #ffb4a2, #ffe08a); }
+  .list li:nth-child(5) .tile { background: linear-gradient(135deg, #c6f26b, #3ecf8e); }
+  .list .tile.hasphoto { padding: 0; overflow: hidden; background: none !important; }
+  .list .tile.hasphoto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+  .foot { position: absolute !important; right: 24px; bottom: 26px; font-stretch: 125%; font-weight: 800; font-size: 13px; letter-spacing: .04em; color: var(--peach); text-transform: uppercase; }
+
+  /* genres */
+  .genres { display: grid; gap: 10px; }
+  .genres .g { display: flex; align-items: baseline; gap: 12px; }
+  .genres .r { font-size: 14px; width: 18px; color: var(--peach); }
+  .genres .display { font-size: var(--s); color: var(--lav); }
+  .genres .g:first-child .display { color: var(--lime); }
+
+  /* quotes */
+  .quote { border-radius: 20px; padding: 14px 18px; margin-bottom: 12px; width: fit-content; max-width: 94%; background: rgba(183,168,255,.13); border: 1px solid rgba(183,168,255,.35); backdrop-filter: blur(8px); }
+  .quote:nth-child(even) { margin-left: auto; background: rgba(255,180,162,.14); border-color: rgba(255,180,162,.4); }
+  .quote .display { font-size: 17px; line-height: 1.2; color: #fff; }
+  .quote small { display: block; font-weight: 500; font-size: 13px; color: var(--peach); margin-top: 6px; }
+
+  /* song */
+  .album { width: min(60vw, 240px); aspect-ratio: 1; margin: 0 auto 24px; border-radius: 6px; background: linear-gradient(135deg, #5b6bff, #c6f26b); display: grid; place-items: center; box-shadow: 0 0 70px rgba(198,242,107,.4); }
+  .album .disc { width: 68%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, #0a0a12 0 3px, #1b1b26 3px 6px); display: grid; place-items: center; animation: spin 7s linear infinite; }
+  .album .disc i { width: 32%; aspect-ratio: 1; border-radius: 50%; background: var(--pink); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .eq { display: flex; gap: 5px; height: 28px; align-items: flex-end; margin-top: 16px; }
+  .eq span { width: 6px; background: var(--lime); border-radius: 3px; animation: eq 1s ease-in-out infinite alternate; }
+  .eq span:nth-child(2n) { animation-duration: .7s; } .eq span:nth-child(3n) { animation-duration: 1.3s; }
+  @keyframes eq { from { height: 5px; } to { height: 28px; } }
+  .album.hasphoto { width: fit-content; max-width: 100%; aspect-ratio: auto; background: none; display: block; line-height: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 0 70px rgba(198,242,107,.4); }
+  .album.hasphoto img { display: block; width: auto; height: auto; max-width: min(60vw, 240px); max-height: 34dvh; }
+  .bubble { display: inline-block; background: rgba(198,242,107,.16); border: 1px solid rgba(198,242,107,.55); color: var(--lime); border-radius: 20px 20px 20px 4px; padding: 12px 16px; font-weight: 700; font-size: 17px; margin-top: 16px; }
+
+  /* artist */
+  .portrait { width: min(54vw, 215px); aspect-ratio: 1; border-radius: 50%; margin: 0 auto 26px; background: radial-gradient(circle at 35% 30%, #fff, var(--lav) 40%, var(--blue)); display: grid; place-items: center; font-size: 84px; box-shadow: 0 0 0 10px rgba(183,168,255,.18), 0 0 0 22px rgba(183,168,255,.09), 0 0 80px rgba(91,107,255,.6); }
+
+  .portrait { position: relative; overflow: hidden; }
+  .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+
+  /* audio twin */
+  .twin-card { border-radius: 26px; padding: 26px 22px 24px; background: rgba(158,231,255,.1); border: 1px solid rgba(158,231,255,.4); backdrop-filter: blur(10px); text-align: center; }
+  .twin-card { z-index: 30 !important; pointer-events: none; }
+  .twin-card .btn { pointer-events: auto; }
+  .twin-card .pin { font-size: 40px; margin-bottom: 8px; }
+  .twin-card .place { font-size: clamp(26px, 8vw, 36px); color: var(--ice); margin: 8px 0 4px; }
+  .twin-card .btn { margin-top: 20px; }
+  .ans { display: none; margin-top: 20px; font-size: clamp(20px, 6vw, 26px); color: var(--lime); }
+  .twin.open .ans { display: block; animation: pop .55s cubic-bezier(.3,1.6,.5,1); }
+  .twin.open .btn { display: none; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+
+  /* character */
+  .char { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--pink) 45%, #7d6bff); display: grid; place-items: center; font-size: 86px; margin-bottom: 22px; box-shadow: 0 0 70px rgba(255,155,210,.55); animation: float 3.2s ease-in-out infinite alternate; }
+  @keyframes float { to { transform: translateY(-10px) rotate(4deg); } }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+  /* summary card */
+  .card { border-radius: 24px; padding: 22px 20px 20px; background: rgba(12,10,24,.6); border: 1px solid rgba(183,168,255,.4); backdrop-filter: blur(14px); box-shadow: 0 0 60px rgba(125,107,255,.35); }
+  .card .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .card h3 { font-size: 20px; color: var(--lav); }
+  .card .yr { font-size: 20px; color: var(--lime); font-stretch: 125%; font-weight: 800; }
+  .card .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; }
+  .card .lab { font-size: 12px; font-weight: 700; color: var(--peach); margin-bottom: 4px; }
+  .card .val { font-weight: 700; font-size: 15px; line-height: 1.3; color: #fff; }
+  .card .full { grid-column: 1 / -1; }
+  .card ol { padding-left: 18px; }
+
+  /* breakdown card deck */
+  #deck { position: absolute; inset: 0; z-index: 40; padding: 64px 26px 36px; display: flex; flex-direction: column; justify-content: center; background: rgba(9,8,15,.86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: fadein .3s; }
+  #deck[hidden] { display: none; }
+  @keyframes fadein { from { opacity: 0; } }
+  .dk-x { position: absolute; top: 32px; right: 20px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(183,168,255,.5); background: rgba(183,168,255,.15); color: var(--lav); font-size: 16px; cursor: pointer; z-index: 5; }
+  #stack { position: relative; height: calc(min(62dvh, 470px) + 40px); margin-top: 6px; }
+  .dcard { position: absolute; left: 0; right: 0; top: 0; height: min(62dvh, 470px); border-radius: 26px; padding: 16px 18px 18px; display: flex; flex-direction: column; text-align: center; cursor: pointer;
+    background: linear-gradient(160deg, #3c3278, #16122e); border: 1px solid rgba(183,168,255,.5); box-shadow: 0 18px 50px rgba(0,0,0,.55);
+    transition: transform .5s cubic-bezier(.2,.9,.3,1), opacity .4s; transform-origin: 50% 100%; }
+  .dcard .pic { flex: 1; min-height: 0; display: grid; place-items: center; }
+  .dcard .pf { width: fit-content; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.4); line-height: 0; box-shadow: 0 6px 22px rgba(0,0,0,.5); }
+  .dcard .pf img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(min(62dvh, 470px) - 200px); }
+  .dcard .emo { width: 110px; height: 110px; border-radius: 22px; display: grid; place-items: center; font-size: 56px; background: rgba(183,168,255,.15); border: 1px solid rgba(183,168,255,.4); }
+  .dcard .ttl { font-stretch: 125%; font-weight: 800; font-size: 24px; color: #fff; margin-top: 12px; line-height: 1.1; }
+  .dcard .hrs { font-stretch: 125%; font-weight: 800; font-size: 16px; color: var(--lime); margin-top: 6px; }
+  .dcard .dsc { font-size: 14px; font-weight: 500; color: var(--lav); margin-top: 6px; line-height: 1.35; }
+  .dk-ctl { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  .dk-ctl .btn { margin-top: 0; padding: 13px 28px; font-size: 15px; }
+
+  /* intro gate: blurred background, tap anywhere to start */
+  #gate { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 30px; cursor: pointer;
+    background: rgba(9,8,15,.5); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); transition: opacity .6s, visibility .6s; }
+  #gate.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  #gate .g1 { font-stretch: 125%; font-weight: 800; font-size: clamp(22px, 6.8vw, 30px); line-height: 1.2; color: var(--lav); }
+  #gate .g2 { margin-top: 26px; font-stretch: 125%; font-weight: 800; font-size: 18px; color: var(--lime); }
+  #gate .g3 { margin-top: 34px; font-size: 14px; font-weight: 700; color: #fff; letter-spacing: .08em; text-transform: uppercase; animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  #gate > * { opacity: 0; animation: rise .8s cubic-bezier(.2,.9,.3,1) forwards; }
+  #gate .g1 { animation-delay: .3s; } #gate .g2 { animation-delay: 1.5s; } #gate .g3 { animation: rise .8s 2.4s cubic-bezier(.2,.9,.3,1) forwards, blink 1.6s 3.2s ease-in-out infinite; }
+
+  #mute { position: absolute; top: 28px; right: 14px; z-index: 30; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(9,8,15,.45); color: #fff; font-size: 15px; cursor: pointer; backdrop-filter: blur(6px); }
+
+  .btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); margin-top: 12px; }
+
+  /* greeting card */
+  #greet { position: absolute; inset: 0; z-index: 45; padding: 64px 22px 30px; display: flex; flex-direction: column; justify-content: center; background: rgba(9,8,15,.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: fadein .35s; overflow-y: auto; }
+  #greet[hidden] { display: none; }
+  .gcard { margin: auto 0; border-radius: 26px; padding: 22px 20px 24px; text-align: center; background: linear-gradient(160deg, #3c3278, #16122e); border: 1px solid rgba(183,168,255,.5); box-shadow: 0 0 70px rgba(125,107,255,.45); animation: pop .6s cubic-bezier(.3,1.4,.5,1); }
+  .gcard .pf { display: block; width: fit-content; max-width: 100%; margin: 0 auto 18px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.4); line-height: 0; box-shadow: 0 6px 22px rgba(0,0,0,.5); }
+  .gcard .pf img { display: block; width: auto; height: auto; max-width: 100%; max-height: 36dvh; }
+  .gcard h2 { font-size: clamp(24px, 7.4vw, 32px); color: #fff; margin: 0 0 12px; }
+  .gcard p { white-space: pre-line; font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--lav); }
+  .gcard .sig { margin-top: 14px; color: var(--peach); font-weight: 700; }
+
+  #hint { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 10px; opacity: .45; z-index: 15; pointer-events: none; letter-spacing: .12em; color: #fff; }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+  .grid div { aspect-ratio:4/5; max-height:30dvh; width:100%; border-radius:16px; overflow:hidden; display:grid; place-items:center; text-align:center; font-size:12px; color:var(--peach); border:1px solid rgba(255,255,255,.4); background:rgba(183,168,255,.12); }
+  .grid div:first-child:nth-last-child(odd) { grid-column:1/-1; aspect-ratio:16/10; }
+  .grid img { width:100%; height:100%; object-fit:cover; object-position:50% 30%; }
+  .slide .btn, .slide .lead { flex:none; }
+  .slide > .act, .slide > #restart { z-index:30 !important; align-self:center; text-align:center; }
+  .act .out { margin-top:16px; min-height:2.8em; font-weight:800; font-size:19px; line-height:1.35; color:var(--lime); }
+  .act .btn { margin-top:8px; }
+  .spark { position:absolute; z-index:25; pointer-events:none; font-size:20px; animation:fly 1s ease-out forwards; }
+  @keyframes fly { to { transform:translate(var(--x),var(--y)) scale(.3); opacity:0; } }
+
+.slide{background:var(--b);color:var(--f);--lav:var(--f);--peach:var(--f);text-align:center}
+.slide h1,.slide h2,.slide .kicker,.slide .lead{color:var(--f)}
+.slide h1{font-size:clamp(40px,13vw,60px)} .slide h2{font-size:clamp(30px,9vw,42px)}
+.shape{position:absolute!important;z-index:1;width:330px;height:330px;border:34px dashed var(--a);border-radius:50%;animation:spin 18s linear infinite;opacity:.55;pointer-events:none}
+.s1{top:-170px;right:-150px}.s2{bottom:-180px;left:-160px;border-style:dotted;animation-direction:reverse}
+.mq{position:absolute!important;left:-10%;width:120%;bottom:44px;transform:rotate(-4deg);background:var(--f);color:var(--b);white-space:nowrap;overflow:hidden;padding:7px 0;font-weight:800;font-size:14px}
+.mq span{display:inline-block;animation:mq 14s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+.act,.slide>.two{z-index:30!important;position:relative}
+button.act{font:inherit;font-weight:800;border:3px solid var(--f);background:transparent;color:var(--f);border-radius:18px;padding:14px 18px;cursor:pointer;margin-top:12px;transition:transform .25s,background .25s,color .25s}
+button.act:active{transform:scale(.94)} button.act.on{background:var(--f);color:var(--b);animation:boing .5s}
+@keyframes boing{40%{transform:scale(1.09) rotate(-2deg)}}
+.in.on{opacity:1!important;filter:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{min-height:96px}
+.out{min-height:3.2em;margin-top:18px;font-weight:800;font-size:18px;line-height:1.35}
+#hug{background:linear-gradient(to top,var(--f) var(--p,0%),transparent var(--p,0%));width:170px;height:170px;border-radius:50%;align-self:center;touch-action:none;mix-blend-mode:normal}
+#hug span{mix-blend-mode:difference;color:#fff}
+.bit{position:absolute;z-index:50;width:9px;height:14px;pointer-events:none;animation:fly 1.3s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.shape,.mq span,.bit{animation:none}.bit{display:none}}
+
+/* shared motion and layout */
+#bars,#hint{mix-blend-mode:difference}
+#hint{opacity:.8}
+.slide{padding:64px 26px 118px;transition:opacity 0s .8s,visibility 0s .8s}
+.slide.active{transition:none;animation:wipe .8s cubic-bezier(.7,0,.2,1)}
+@keyframes wipe{from{clip-path:circle(0% at 50% 50%);z-index:2}to{clip-path:circle(150% at 50% 50%);z-index:2}}
+.in{opacity:0;transform:translateY(22px);filter:none}
+.active .in{animation:rise .75s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i,0)*.09s + .35s)}
+.shape,.shape.s2{border:30px solid var(--a);box-shadow:0 0 0 30px transparent;outline:14px solid var(--a);outline-offset:24px;opacity:.3;animation:pulse 7s ease-in-out infinite alternate}
+.shape.s2{animation-delay:-3.5s}
+@keyframes pulse{from{transform:scale(.92)}to{transform:scale(1.08)}}
+.slide h2{margin-bottom:12px}
+button.act{border-width:2px;border-radius:999px;width:100%;max-width:320px;align-self:center;font-size:15px;line-height:1.2;margin-top:10px;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background-color .3s,color .3s}
+button.act.on{animation:boing .55s cubic-bezier(.3,1.6,.5,1)}
+.in.on{transform:none}
+.two{gap:10px;margin-top:6px}.two button.act{min-height:74px;border-radius:22px;margin:0}
+.out{min-height:4.2em;margin-top:14px;font-size:16px}
+.mq span{animation:mq 30s linear infinite;will-change:transform}
+#hug.act{position:relative;overflow:hidden;width:156px;height:156px;flex:none;background:transparent}
+#hug::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--f);transform:scale(0);transition:transform .35s ease}
+#hug.holding::before{transform:scale(1);transition:transform 1.3s linear}
+#hug span{position:relative}
+.bit{border-radius:3px;animation:fly 1.4s cubic-bezier(.15,.8,.35,1) forwards}
+@media (prefers-reduced-motion:reduce){.slide.active,.shape,.shape.s2,.mq span{animation:none}}
+
+.big.act{font-size:64px;line-height:1;margin-top:14px;font-weight:800}
+#meter{width:100%;height:38px;accent-color:var(--a)}
+#gift{border:0;background:none;width:auto;font-size:130px;line-height:1.1;margin-top:8px}
+#sky{width:100%;flex:none;position:relative;height:250px;overflow:hidden;border:2px dashed var(--f);border-radius:24px}
+#sky button{position:absolute;bottom:-60px;width:58px;height:58px;border-radius:50%;border:0;background:var(--f);color:var(--b);font-size:26px;animation:up 3.4s linear forwards}
+@keyframes up{to{transform:translateY(-320px)}}
+#scratch{position:relative;width:100%;max-width:300px;aspect-ratio:30/17;align-self:center;display:grid;place-items:center;padding:18px;border-radius:20px;background:var(--f);color:var(--b);font-size:20px;line-height:1.3;overflow:hidden}
+#scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .6s}
+#wwrap{position:relative;width:200px;height:200px;align-self:center;flex:none}
+#wwrap>i{position:absolute;top:-10px;left:88px;border:12px solid transparent;border-top:22px solid var(--f);z-index:2}
+#wheel{width:100%;height:100%;border-radius:50%;border:4px solid var(--f);background:conic-gradient(#ff7ab8 0 60deg,#fff3da 0 120deg,#4127c9 0 180deg,#ff7ab8 0 240deg,#fff3da 0 300deg,#4127c9 0);transition:transform 3.6s cubic-bezier(.12,.7,.1,1)}
+#wheel span{position:absolute;inset:0;text-align:center;padding-top:18px;font-weight:800;color:#141026;text-shadow:0 0 6px #fff;transform:rotate(var(--r))}
+</style></head><body><div id="stage"><div id="bars"></div><div class="tap" id="tapL"></div><div class="tap" id="tapR"></div><div id="hint">TAP THE SIDES TO MOVE</div><button id="mute" aria-label="Mute music" hidden>🔊</button><section class="slide" data-dur="0" data-track="Intro" style="--b:#1ed760;--f:#141026;--a:#4127c9"><div class="shape s1"></div><div class="shape s2"></div><h1 class="in" style="--i:0">Our 2026<br>Wrapped</h1><p class="lead in" style="--i:1">A year of people worth thanking.</p><button class="act in" style="--i:2" id="go">Unwrap it</button><div class="mq"><span>THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • </span></div></section><section class="slide" data-dur="0" data-track="Intro" style="--b:#ff7ab8;--f:#141026;--a:#fff3da"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">Quick guess</div><h2 class="in" style="--i:1">My top feeling of 2026 was…</h2><div class="two"><button class="act in" style="--i:3" data-say="Close, but that is not number one.">Stressed</button><button class="act in" style="--i:3" data-say="Fair guess. Still not it.">Sleepy</button><button class="act in" style="--i:3" data-say="Very close!">Excited</button><button class="act in" style="--i:3" data-say="Correct! And you are one of the reasons.">Thankful</button></div><div class="out" aria-live="polite"></div><div class="mq"><span>THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • </span></div></section><section class="slide" data-dur="0" data-track="Intro" style="--b:#4127c9;--f:#fff3da;--a:#1ed760"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">Gratitude meter</div><h2 class="in" style="--i:1">How thankful am I?</h2><p class="lead in" style="--i:2">Drag it and see.</p><input class="act" id="meter" type="range" min="0" max="100" value="0" aria-label="Gratitude level"><div class="big act" id="pct">0%</div><div class="out" aria-live="polite"></div><div class="mq"><span>PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • </span></div></section><section class="slide" data-dur="0" data-track="Events" style="--b:#4127c9;--f:#fff3da;--a:#1ed760"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">Institutional events</div><h2 class="in" style="--i:1">Thank you for every opportunity</h2><p class="lead in" style="--i:2">Tap each card.</p><button class="act in" style="--i:3" data-say="Thank you, Council of Leaders, for trusting me and for every chance to serve and grow.">Council of Leaders</button><button class="act in" style="--i:4" data-say="Thank you, SDAO, for opening doors and for guiding every activity.">Student Development Activities Office</button><div class="out" aria-live="polite"></div><div class="mq"><span>THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • </span></div></section><section class="slide" data-dur="0" data-track="Work" style="--b:#fff3da;--f:#141026;--a:#ff7ab8"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">My top workmates</div><h2 class="in" style="--i:1">The teams of my year</h2><button class="act in" style="--i:2" data-say="Thank you for the teamwork, the long days, and the laughs.">1. SCS Student Council</button><button class="act in" style="--i:3" data-say="Thank you for the trust and the warm collaboration.">2. City Government of Calaca</button><button class="act in" style="--i:4" data-say="Thank you for letting me be part of your work for learners.">3. Department of Education</button><button class="act in" style="--i:5" data-say="Thank you for being a place to learn, lead, and grow.">4. National University Laguna</button><div class="out" aria-live="polite"></div><div class="mq"><span>THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • </span></div></section><section class="slide" data-dur="0" data-track="Work" style="--b:#141026;--f:#fff3da;--a:#ff7ab8"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">Surprise</div><h2 class="in" style="--i:1">Open your gift</h2><p class="lead in" style="--i:2">Tap it five times.</p><button class="act" id="gift" aria-label="Open the gift">🎁</button><div class="out" aria-live="polite"></div><div class="mq"><span>PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • </span></div></section><section class="slide" data-dur="0" data-track="Family" style="--b:#141026;--f:#fff3da;--a:#4127c9"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">Family</div><h2 class="in" style="--i:1">For all the support</h2><p class="lead in" style="--i:2">Thank you for the care, the patience, and the home I can always return to.</p><button class="act" id="hug"><span>Hold to send<br>a hug</span></button><div class="out" aria-live="polite"></div><div class="mq"><span>THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • </span></div></section><section class="slide" data-dur="0" data-track="Friends" style="--b:#1ed760;--f:#141026;--a:#fff3da"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">Friends</div><h2 class="in" style="--i:1">My favorite people to replay</h2><p class="lead in" style="--i:2">Tap what you gave me this year.</p><div class="two"><button class="act in" style="--i:3" data-say="You made heavy days lighter.">Laughs</button><button class="act in" style="--i:3" data-say="You showed up, and it mattered.">Time</button><button class="act in" style="--i:3" data-say="You helped me think clearly.">Advice</button><button class="act in" style="--i:3" data-say="I never had to do it alone.">Company</button></div><div class="out" aria-live="polite"></div><div class="mq"><span>THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • </span></div></section><section class="slide" data-dur="0" data-track="Friends" style="--b:#ff7ab8;--f:#141026;--a:#4127c9"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">Catch game</div><h2 class="in" style="--i:1">Catch 10 good vibes</h2><p class="lead in" style="--i:2">Tap them before they float away.</p><div class="act" id="sky"></div><div class="out" aria-live="polite"></div><div class="mq"><span>PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • </span></div></section><section class="slide" data-dur="0" data-track="Events" style="--b:#4127c9;--f:#fff3da;--a:#ff7ab8"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">Mentors</div><h2 class="in" style="--i:1">You saw what I could be</h2><p class="lead in" style="--i:2">There is a note for you.</p><button class="act in" style="--i:3" data-say="Thank you for the guidance, the honest feedback, and for believing in me before I did.">Open the note</button><div class="out" aria-live="polite"></div><div class="mq"><span>THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • </span></div></section><section class="slide" data-dur="0" data-track="Family" style="--b:#ff7ab8;--f:#141026;--a:#4127c9"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">Teachers and professors</div><h2 class="in" style="--i:1">The lessons stayed</h2><p class="lead in" style="--i:2">Thank you for teaching with patience and heart. Tap for your grade.</p><button class="act in" style="--i:3" data-say="A solid 4.0 in patience, kindness, and inspiration.">Reveal grade</button><div class="out" aria-live="polite"></div><div class="mq"><span>THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • THANK YOU 2026 • </span></div></section><section class="slide" data-dur="0" data-track="Family" style="--b:#fff3da;--f:#141026;--a:#1ed760"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">Secret message</div><h2 class="in" style="--i:1">Scratch to reveal</h2><p class="lead in" style="--i:2">Use your finger.</p><div class="act" id="scratch"><b>You made my 2026 better just by being in it.</b><canvas width="300" height="170"></canvas></div><div class="out" aria-live="polite"></div><div class="mq"><span>PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • </span></div></section><section class="slide" data-dur="0" data-track="Friends" style="--b:#fff3da;--f:#141026;--a:#1ed760"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">One last game</div><h2 class="in" style="--i:1">Pick your 2027 fortune</h2><button class="act in" style="--i:2" id="draw">Draw a card</button><div class="out" aria-live="polite"></div><div class="mq"><span>HELLO 2027 • HELLO 2027 • HELLO 2027 • HELLO 2027 • HELLO 2027 • HELLO 2027 • HELLO 2027 • HELLO 2027 • HELLO 2027 • HELLO 2027 • HELLO 2027 • HELLO 2027 • </span></div></section><section class="slide" data-dur="0" data-track="Friends" style="--b:#1ed760;--f:#141026;--a:#ff7ab8"><div class="shape s1"></div><div class="shape s2"></div><div class="kicker in" style="--i:0">2027 challenge</div><h2 class="in" style="--i:1">Spin the wheel</h2><p class="lead in" style="--i:2">Whatever it lands on, we do it.</p><div class="act" id="wwrap"><i></i><div id="wheel"><span style="--r:30deg">1</span><span style="--r:90deg">2</span><span style="--r:150deg">3</span><span style="--r:210deg">4</span><span style="--r:270deg">5</span><span style="--r:330deg">6</span></div></div><button class="act" id="spin">Spin</button><div class="out" aria-live="polite"></div><div class="mq"><span>PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • PLAY WITH ME • </span></div></section><section class="slide" data-dur="0" data-track="Auld" style="--b:#141026;--f:#fff3da;--a:#ff7ab8"><div class="shape s1"></div><div class="shape s2"></div><h1 class="in" style="--i:0">Happy<br>New Year!</h1><p class="lead in" style="--i:1">From me, to all of you.<br>Thank you for being part of my 2026.<br><br>Lance</p><button class="act in" style="--i:2" id="boom">Set off fireworks</button><button class="act in" style="--i:3" id="restart">Replay</button><div class="mq"><span>HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR • </span></div></section><div id="gate"><div class="g1">Before 2027 begins, let's look back at 2026.</div><div class="g2">🔊 Audio up</div><div class="g3">Tap anywhere to start</div></div></div><script>
+const $=id=>document.getElementById(id), slides=[...document.querySelectorAll('.slide')], bars=$('bars');
+slides.forEach(()=>bars.appendChild(document.createElement('i')).appendChild(document.createElement('b')));
+let cur=0, timer, left=0, at=0, started=false, muted=false, track, held=false, hold;
+const audios={};
+slides.forEach(s=>{const n=s.dataset.track; if(!audios[n]){audios[n]=new Audio(n+'.mp3'); audios[n].loop=true;}});
+function fade(a,to,done){ clearInterval(a.f); const from=a.volume,t=performance.now();
+  a.f=setInterval(()=>{const q=Math.min(1,(performance.now()-t)/800); a.volume=from+(to-from)*q; if(q===1){clearInterval(a.f); if(done) done();}},30); }
+function music(){
+  if(!started) return;
+  const n=slides[cur].dataset.track, a=audios[n];
+  if(n!==track){ if(track){const o=audios[track]; fade(o,0,()=>o.pause());} track=n; a.currentTime=0; a.volume=0; fade(a,.85); }
+  a.play().catch(()=>{});
+}
+function run(){ at=Date.now(); timer=setTimeout(()=>go(cur+1),left); }
+function go(n){
+  cur=Math.max(0,Math.min(slides.length-1,n)); clearTimeout(timer); timer=null; bars.classList.remove('paused');
+  slides.forEach((s,i)=>s.classList.toggle('active',i===cur));
+  const d=Number(slides[cur].dataset.dur);
+  [...bars.children].forEach((b,i)=>{b.className=i<cur?'done':''; if(i===cur){ void b.offsetWidth; b.style.setProperty('--dur',d+'s'); b.className=d&&started?'cur':d?'':'done'; }});
+  left=d*1000; if(d&&started) run(); music();
+}
+function start(){ if(started) return; started=true; $('gate').classList.add('gone'); $('mute').hidden=false; go(0); }
+$('gate').onclick=start;
+$('go').onclick=()=>go(1); $('restart').onclick=()=>go(0);
+$('mute').onclick=()=>{muted=!muted; Object.values(audios).forEach(a=>a.muted=muted); $('mute').textContent=muted?'🔇':'🔊';};
+[[$('tapL'),-1],[$('tapR'),1]].forEach(([el,step])=>{
+  el.onpointerdown=()=>{held=false; hold=setTimeout(()=>{held=true; if(timer){clearTimeout(timer); timer=null; left-=Date.now()-at; bars.classList.add('paused');}},250);};
+  el.onpointerup=el.onpointercancel=el.onpointerleave=()=>{clearTimeout(hold); if(held&&!timer&&left>0){bars.classList.remove('paused'); run();}};
+  el.onclick=()=>{if(!held) go(cur+step);};
+});
+document.onkeydown=e=>{ if(!started) return start(); if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); };
+go(0);
+
+function burst(x,y){const s=$('stage'),r=s.getBoundingClientRect();for(let i=0;i<34;i++){const e=document.createElement('i');e.className='bit';e.style.cssText=`left:${x-r.left}px;top:${y-r.top}px;background:${['#1ed760','#ff7ab8','#4127c9','#fff3da'][i%4]};--x:${Math.random()*360-180}px;--y:${Math.random()*360-200}px`;s.appendChild(e);setTimeout(()=>e.remove(),1400);}}
+const mid=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+const say=(el,t)=>{const o=el.closest('.slide').querySelector('.out');o.textContent=t;o.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.16,1,.3,1)'});};
+document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{b.classList.remove('on');void b.offsetWidth;b.classList.add('on');say(b,b.dataset.say);burst(...mid(b));});
+const fortunes=['A door you have been waiting on will open.','More rest and fewer deadlines. Hopefully.','A new friend is on the way.','Something brave you try will work out.','Good food with good people, many times.'];
+$('draw').onclick=e=>{const b=e.currentTarget;say(b,fortunes[Math.random()*fortunes.length|0]);b.textContent='Draw again';burst(...mid(b));};
+$('boom').onclick=()=>{const r=$('stage').getBoundingClientRect();for(let i=0;i<6;i++)setTimeout(()=>burst(r.left+40+Math.random()*(r.width-80),r.top+80+Math.random()*r.height/2),i*220);};
+const hug=$('hug');let ht;
+const stop=()=>{clearTimeout(ht);hug.classList.remove('holding');};
+hug.onpointerdown=()=>{stop();hug.classList.add('holding');ht=setTimeout(()=>{say(hug,'Hug delivered. I love you all.');burst(...mid(hug));},1300);};
+hug.onpointerup=hug.onpointerleave=hug.onpointercancel=stop;
+hug.oncontextmenu=e=>e.preventDefault();
+
+// gratitude meter
+$('meter').oninput=e=>{const v=+e.target.value;$('pct').textContent=v<100?v+'%':'1000%';
+  const t=v<35?'Warming up…':v<70?'Getting closer…':v<100?'Almost there…':'Off the charts. That is how thankful I am.';
+  const o=e.target.closest('.slide').querySelector('.out'); if(o.textContent!==t){say(e.target,t); if(v===100) burst(...mid($('pct')));}};
+// gift box
+(function(){const g=$('gift');let n=0;
+  g.onclick=()=>{ n++;
+    g.animate([{transform:'rotate(0) scale(1)'},{transform:`rotate(-14deg) scale(${1+n*.06})`},{transform:'rotate(12deg)'},{transform:'none'}],{duration:350,easing:'ease-out'});
+    if(n<5){say(g,5-n+(n===4?' more tap…':' more taps…'));return;}
+    g.textContent='💛';burst(...mid(g));say(g,'Inside: my biggest thank you, for staying.');n=0;setTimeout(()=>g.textContent='🎁',3500);};})();
+// catch game
+(function(){const sky=$('sky'),sec=sky.closest('.slide');let n=0;
+  setInterval(()=>{if(!sec.classList.contains('active')||n>=10)return;
+    const b=document.createElement('button');b.textContent=['♥','★','☺','✿'][Math.random()*4|0];b.setAttribute('aria-label','Catch');b.style.left=Math.random()*78+'%';sky.appendChild(b);
+    b.onanimationend=()=>b.remove();
+    b.onpointerdown=()=>{n++;burst(...mid(b));b.remove();say(sky,n<10?n+' of 10 caught':'10 of 10! Take them all into 2027.');if(n===10){sky.innerHTML='';setTimeout(()=>{n=0;},4000);}};},550);})();
+// scratch card
+(function(){const c=document.querySelector('#scratch canvas'),x=c.getContext('2d');let n=0,done=false,down=false;
+  x.fillStyle='#4127c9';x.fillRect(0,0,300,170);x.fillStyle='#fff3da';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText('SCRATCH HERE',150,92);
+  const rub=e=>{if(!down||done)return;const r=c.getBoundingClientRect();x.globalCompositeOperation='destination-out';x.beginPath();x.arc((e.clientX-r.left)*300/r.width,(e.clientY-r.top)*170/r.height,24,0,7);x.fill();
+    if(++n>28){done=true;c.style.opacity=0;say(c,'Screenshot this and keep it.');burst(...mid(c));}};
+  c.onpointerdown=e=>{down=true;rub(e);};c.onpointermove=rub;c.onpointerup=c.onpointercancel=c.onpointerleave=()=>down=false;})();
+// wheel
+(function(){const acts=['Coffee catch-up, my treat.','A food trip somewhere new.','One call just to check on each other.','A group photo that we actually print.','A sponti day out.','One new thing we try together.'];let turn=0,busy=false;
+  $('spin').onclick=e=>{if(busy)return;busy=true;const b=e.currentTarget,i=Math.random()*6|0;turn=Math.ceil(turn/360)*360+1440+(360-(i*60+30));$('wheel').style.transform=`rotate(${turn}deg)`;say(b,'Spinning…');
+    setTimeout(()=>{busy=false;say(b,(i+1)+'. '+acts[i]);burst(...mid($('wheel')));},3700);};})();
+</script></body></html>
